@@ -1,0 +1,56 @@
+# Sauron config. Top-level sections are the defaults; [profiles.<name>] overrides
+# any of them for one game. Run: uv run sauron --profile ets2
+
+[camera]
+index = 0            # /dev/video0 on Linux, 0 = first camera on Windows
+width = 640
+height = 480
+fps = 60             # what we ask for; the camera may give less (check the preview)
+mjpg = true          # MJPG lets most USB webcams reach 60 fps at 640x480
+
+[opentrack]
+host = "127.0.0.1"
+port = 4242          # OpenTrack input "UDP over network", default port
+
+[head]
+enabled = true
+# Flip an axis if it moves the wrong way in OpenTrack's preview.
+# (You can also invert in OpenTrack: Mapping -> Options. Do it in one place only.)
+invert = { yaw = false, pitch = false, roll = false, x = false, y = false, z = false }
+
+[gaze]
+enabled = true
+# Normalized iris offset that counts as "fully looking to the side" (0.10-0.20 typical).
+range_yaw = 0.14
+range_pitch = 0.10
+# Ignore small eye movements around the center (fraction of range, 0-1).
+deadzone = 0.25
+# Degrees added to the camera yaw/pitch at a full glance.
+yaw_max_deg = 45.0
+pitch_max_deg = 10.0
+invert_yaw = false
+invert_pitch = false
+# Eye-openness ratio below which we treat it as a blink and hold the last gaze.
+blink_threshold = 0.18
+# Frames used to auto-calibrate gaze center at startup (look at the screen center).
+calibration_frames = 45
+
+[filter]
+# One Euro filter: lower min_cutoff = smoother but laggier, higher beta = more responsive to fast moves.
+head_min_cutoff = 1.0
+head_beta = 0.05
+gaze_min_cutoff = 0.6
+gaze_beta = 0.02
+
+[preview]
+enabled = true
+
+# ---- Per-game overrides -------------------------------------------------
+
+[profiles.ets2]
+# Truck: glances at the mirrors matter most; little vertical gaze help needed.
+gaze = { yaw_max_deg = 50.0, pitch_max_deg = 6.0, deadzone = 0.30 }
+
+[profiles.fs25]
+# Tractor: look back at implements and down at the hitch more often.
+gaze = { yaw_max_deg = 70.0, pitch_max_deg = 15.0, deadzone = 0.25 }

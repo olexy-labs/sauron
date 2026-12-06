@@ -1,0 +1,18 @@
+[project]
+name = "sauron"
+version = "0.1.0"
+description = "Webcam head + eye tracker (MediaPipe) feeding OpenTrack for ETS2 / FS25"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "mediapipe>=0.10.14",
+    "opencv-python>=4.9",
+    "numpy>=1.26",
+]
+
+[project.scripts]
+sauron = "sauron.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8,<1"]
+build-backend = "uv_build"
