@@ -3,30 +3,18 @@
 from __future__ import annotations
 
 import statistics
-import sys
 import time
 from typing import Any
 
 import cv2
 
+from .cameras import open_camera, resolve
 from .filters import OneEuro
 from .opentrack import OpenTrackSender
 from .tracker import LEFT_EYE, RIGHT_EYE, FaceTracker
 
 AXES = ("x", "y", "z", "yaw", "pitch", "roll")
 FACE_LOST_RESET_S = 0.5
-
-
-def open_camera(cfg: dict[str, Any]) -> cv2.VideoCapture:
-    backend = cv2.CAP_V4L2 if sys.platform.startswith("linux") else cv2.CAP_ANY
-    cap = cv2.VideoCapture(cfg["index"], backend)
-    if cfg.get("mjpg", True):
-        cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, cfg["width"])
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, cfg["height"])
-    cap.set(cv2.CAP_PROP_FPS, cfg["fps"])
-    cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)  # always process the newest frame
-    return cap
 
 
 def _shape(n: float, deadzone: float) -> float:
@@ -115,11 +103,12 @@ def run(cfg: dict[str, Any], profile: str | None) -> None:
     gaze = GazeFusion(cfg["gaze"])
     sender = OpenTrackSender(cfg["opentrack"]["host"], cfg["opentrack"]["port"])
     tracker = FaceTracker()
-    cap = open_camera(cfg["camera"])
+    cam_index = resolve(cfg["camera"])
+    cap = open_camera(cfg["camera"], cam_index)
     show = bool(cfg["preview"]["enabled"])
 
     print(
-        f"sauron: profile={profile or 'default'} -> OpenTrack udp://"
+        f"sauron: profile={profile or 'default'} camera={cam_index} -> OpenTrack udp://"
         f"{cfg['opentrack']['host']}:{cfg['opentrack']['port']}  (Ctrl+C to quit)",
         flush=True,
     )
@@ -134,7 +123,7 @@ def run(cfg: dict[str, Any], profile: str | None) -> None:
                 print("camera read failed, reopening...", flush=True)
                 cap.release()
                 time.sleep(1.0)
-                cap = open_camera(cfg["camera"])
+                cap = open_camera(cfg["camera"], cam_index)
                 continue
 
             now = time.monotonic()

@@ -24,6 +24,19 @@ uv run sauron --profile ets2     # or: --profile fs25, or no profile for the def
 
 When it starts, **look at the center of the screen for ~1 s**: this calibrates the gaze center.
 
+### Choosing a camera
+
+```sh
+uv run sauron --list-cameras            # working cameras: index, resolution, measured fps, name
+uv run sauron --camera 2                # by index
+uv run sauron --camera "C920"           # by part of the name (Linux)
+```
+
+Or set `camera.index` / `camera.name` in `config.toml`. You can also set it per profile, e.g.
+`[profiles.ets2] camera = { name = "C920" }`. A name keeps working when USB cameras get re-plugged
+in a different order and their `/dev/videoN` numbers change. Pick the camera with the highest measured fps:
+anything under ~25 fps feels laggy.
+
 Preview window keys: `c` recalibrate gaze · `g` gaze on/off · `space` pause sending · `q` quit.
 Other options: `--camera 1`, `--no-preview`, `--config path/to/config.toml`.
 

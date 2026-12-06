@@ -2,7 +2,9 @@
 # any of them for one game. Run: uv run sauron --profile ets2
 
 [camera]
+# See what you have:  uv run sauron --list-cameras
 index = 0            # /dev/video0 on Linux, 0 = first camera on Windows
+name = ""            # Linux: pick by part of the name instead, e.g. "C920" (beats index when USB order changes)
 width = 640
 height = 480
 fps = 60             # what we ask for; the camera may give less (check the preview)
